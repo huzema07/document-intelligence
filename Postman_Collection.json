@@ -1,0 +1,241 @@
+{
+  "info": {
+    "name": "Document Intelligence API",
+    "description": "Multi-agent document intelligence system with vector search",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "noauth"
+  },
+  "item": [
+    {
+      "name": "Health & Info",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/health",
+              "host": ["{{base_url}}"],
+              "path": ["health"]
+            }
+          }
+        },
+        {
+          "name": "API Root Info",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/../..",
+              "host": ["{{base_url}}"],
+              "path": ["..", ".."]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Document Management",
+      "item": [
+        {
+          "name": "Upload Document",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "<path_to_pdf_or_image>"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/upload",
+              "host": ["{{base_url}}"],
+              "path": ["upload"]
+            },
+            "description": "Upload a PDF or image file for processing"
+          }
+        },
+        {
+          "name": "List All Documents",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/documents",
+              "host": ["{{base_url}}"],
+              "path": ["documents"]
+            },
+            "description": "Get list of all uploaded documents"
+          }
+        },
+        {
+          "name": "Get Document Info",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/documents/{{document_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["documents", "{{document_id}}"]
+            },
+            "description": "Get metadata for a specific document"
+          }
+        },
+        {
+          "name": "Get Document Chunks",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/documents/{{document_id}}/chunks",
+              "host": ["{{base_url}}"],
+              "path": ["documents", "{{document_id}}", "chunks"]
+            },
+            "description": "Get all chunks created for a document"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Question & Answer",
+      "item": [
+        {
+          "name": "Ask Question - Specific Document",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"document_id\": \"{{document_id}}\",\n  \"question\": \"What are the main topics discussed in this document?\",\n  \"top_k\": 5\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/ask",
+              "host": ["{{base_url}}"],
+              "path": ["ask"]
+            },
+            "description": "Ask a question about a specific document"
+          }
+        },
+        {
+          "name": "Ask Question - All Documents",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"question\": \"Summarize the key information across all documents\",\n  \"top_k\": 10\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/ask",
+              "host": ["{{base_url}}"],
+              "path": ["ask"]
+            },
+            "description": "Ask a question that searches across all uploaded documents"
+          }
+        },
+        {
+          "name": "Ask Multiple Questions",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"document_id\": \"{{document_id}}\",\n  \"question\": \"What are the main conclusions?\",\n  \"top_k\": 3\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/ask",
+              "host": ["{{base_url}}"],
+              "path": ["ask"]
+            },
+            "description": "Example of asking a different question"
+          }
+        },
+        {
+          "name": "Question with High Precision",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"document_id\": \"{{document_id}}\",\n  \"question\": \"What specific dates and numbers are mentioned?\",\n  \"top_k\": 3\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/ask",
+              "host": ["{{base_url}}"],
+              "path": ["ask"]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8000/api/v1",
+      "type": "string"
+    },
+    {
+      "key": "document_id",
+      "value": "",
+      "type": "string",
+      "description": "Set this to the document_id returned from upload"
+    }
+  ]
+}
