@@ -20,8 +20,8 @@ class UploadResponse(BaseModel):
 
 class QuestionRequest(BaseModel):
     """Request schema for asking questions"""
-    document_id: str
     question: str
+    document_id: Optional[str] = None
     top_k: int = 3  # Number of relevant chunks to retrieve
 
 

@@ -27,7 +27,7 @@ pip install -r requirements.txt
 python main.py
 
 # 3. Open in browser
-http://localhost:8000/api/docs
+http://localhost:8  000/api/docs
 ```
 
 👉 See **[QUICKSTART.md](QUICKSTART.md)** for detailed setup guide

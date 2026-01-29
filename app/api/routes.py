@@ -1,6 +1,7 @@
 from fastapi import APIRouter, UploadFile, File, HTTPException, Query
 from fastapi.responses import JSONResponse
 import os
+import aiofiles
 from pathlib import Path
 from app.core.logger import logger
 from app.core.config import settings
@@ -44,10 +45,10 @@ async def upload_document(file: UploadFile = File(...)):
         file_path = settings.upload_dir / file.filename
         file_size = 0
         
-        async with open(file_path, "wb") as buffer:
+        async with aiofiles.open(file_path, "wb") as buffer:
             content = await file.read()
             file_size = len(content)
-            buffer.write(content)
+            await buffer.write(content)
         
         logger.info(f"File saved to {file_path}, size: {file_size} bytes")
 
