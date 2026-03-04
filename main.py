@@ -42,6 +42,25 @@ async def shutdown_event():
     logger.info("Application shutdown")
 
 
+@app.get("/api")
+async def api_root():
+    """API root endpoint"""
+    return {
+        "name": settings.api_title,
+        "version": settings.api_version,
+        "description": "AI-powered document intelligence backend",
+        "endpoints": {
+            "upload": "/api/v1/upload (POST)",
+            "ask": "/api/v1/ask (POST)",
+            "documents": "/api/v1/documents (GET)",
+            "document_info": "/api/v1/documents/{document_id} (GET)",
+            "document_chunks": "/api/v1/documents/{document_id}/chunks (GET)",
+            "health": "/api/v1/health (GET)",
+            "docs": "/api/docs (GET)"
+        }
+    }
+
+
 @app.get("/")
 async def root():
     """Root endpoint with API information"""

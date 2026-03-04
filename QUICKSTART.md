@@ -238,7 +238,10 @@ document_intelligence/
    ```
 
 5. **Explore API Documentation:**
-   - Swagger UI: http://localhost:8000/api/docs
+   - Swagger UI: http://localhost:8000/api {
+     "question": "What is the Humanitarian Reset?",
+     "top_k": 3
+     }/docs
    - Try out endpoints interactively
 
 ---

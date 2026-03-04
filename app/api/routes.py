@@ -1,5 +1,5 @@
 from fastapi import APIRouter, UploadFile, File, HTTPException, Query
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, RedirectResponse
 import os
 import aiofiles
 from pathlib import Path
@@ -88,6 +88,11 @@ async def upload_document(file: UploadFile = File(...)):
     except Exception as e:
         logger.error(f"Error uploading document: {str(e)}")
         raise HTTPException(status_code=500, detail=str(e))
+
+
+@router.get("/ask")
+async def ask_info():
+    return RedirectResponse(url="/api/docs#/document_intelligence/ask_question_api_v1_ask_post")
 
 
 @router.post("/ask", response_model=QuestionResponse)

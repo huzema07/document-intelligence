@@ -170,14 +170,15 @@ class IndexingAgent:
         except Exception as e:
             logger.error(f"Error saving index: {str(e)}")
 
-    def search_similar_chunks(self, query: str, k: int = 3) -> List[dict]:
+    def search_similar_chunks(self, query: str, k: int = 3, document_id: str = None) -> List[dict]:
         """
         Search for the k most similar chunks to a query.
-        
+
         Args:
             query: Query text
             k: Number of results to return
-            
+            document_id: Optional document ID to restrict search scope
+
         Returns:
             List of similar chunks with similarity scores
         """
@@ -189,20 +190,21 @@ class IndexingAgent:
             # Generate embedding for query
             query_embedding = self.embedding_model.encode([query], convert_to_numpy=True)
 
-            # Search in FAISS
-            distances, indices = self.index.search(query_embedding, min(k, self.index.ntotal))
+            # When filtering by document_id, search all vectors so we don't miss results
+            search_k = self.index.ntotal if document_id else min(k, self.index.ntotal)
+            distances, indices = self.index.search(query_embedding, search_k)
 
+            chunk_ids = list(self.metadata.keys())
             results = []
             for i, idx in enumerate(indices[0]):
-                # Find chunk ID from metadata index
-                chunk_ids = list(self.metadata.keys())
                 if idx < len(chunk_ids):
                     chunk_id = chunk_ids[idx]
                     chunk_data = self.metadata[chunk_id]
-                    
-                    # Convert L2 distance to similarity score (0-1)
+
+                    if document_id and chunk_data["document_id"] != document_id:
+                        continue
+
                     similarity = 1 / (1 + distances[0][i])
-                    
                     results.append({
                         "chunk_id": chunk_id,
                         "document_id": chunk_data["document_id"],
@@ -210,6 +212,9 @@ class IndexingAgent:
                         "similarity_score": float(similarity),
                         "distance": float(distances[0][i])
                     })
+
+                    if len(results) == k:
+                        break
 
             logger.info(f"Found {len(results)} similar chunks for query")
             return results

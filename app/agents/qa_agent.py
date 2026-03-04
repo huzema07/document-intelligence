@@ -31,33 +31,17 @@ class QAAgent:
         logger.info(f"Processing question: {question}")
 
         try:
-            # Retrieve relevant chunks
-            relevant_chunks = self.indexing_agent.search_similar_chunks(question, k=top_k)
-            
+            # Retrieve relevant chunks, filtered by document_id if specified
+            relevant_chunks = self.indexing_agent.search_similar_chunks(
+                question, k=top_k, document_id=document_id
+            )
+
             if not relevant_chunks:
-                logger.warning("No relevant chunks found")
+                logger.warning(f"No relevant chunks found{' for document ' + document_id if document_id else ''}")
                 return {
                     "success": False,
                     "question": question,
-                    "answer": "I could not find relevant information in the indexed documents.",
-                    "sources": [],
-                    "confidence_score": 0.0,
-                    "processing_time": time.time() - start_time
-                }
-
-            # Filter by document_id if specified
-            if document_id:
-                relevant_chunks = [
-                    chunk for chunk in relevant_chunks
-                    if chunk["document_id"] == document_id
-                ]
-
-            if not relevant_chunks:
-                logger.warning(f"No chunks found for document {document_id}")
-                return {
-                    "success": False,
-                    "question": question,
-                    "answer": f"No relevant information found in document {document_id}.",
+                    "answer": f"No relevant information found{' in document ' + document_id if document_id else ' in the indexed documents.'}",
                     "sources": [],
                     "confidence_score": 0.0,
                     "processing_time": time.time() - start_time
